@@ -9,19 +9,23 @@
     <version>1.0.0</version>
 
     <properties>
+        <!-- 使用 Java 17 作为最低编译版本；测试环境使用 JDK 21 运行。 -->
         <maven.compiler.release>17</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <cglib.version>3.3.0</cglib.version>
+        <!-- CGLIB 3.3.0 默认依赖 ASM 7.1，这里显式升级到支持新版本类文件的 ASM 9.7。 -->
         <asm.version>9.7</asm.version>
         <junit.version>5.12.2</junit.version>
     </properties>
 
     <dependencies>
+        <!-- CGLIB 核心依赖：Enhancer、MethodInterceptor 和 MethodProxy 都来自这里。 -->
         <dependency>
             <groupId>cglib</groupId>
             <artifactId>cglib</artifactId>
             <version>${cglib.version}</version>
         </dependency>
+        <!-- 同时升级 ASM 的三个模块，避免旧版本 ASM 无法解析 JDK 17+ 的类文件。 -->
         <dependency>
             <groupId>org.ow2.asm</groupId>
             <artifactId>asm</artifactId>
@@ -37,6 +41,7 @@
             <artifactId>asm-tree</artifactId>
             <version>${asm.version}</version>
         </dependency>
+        <!-- JUnit 5 只用于测试，不作为示例代码的运行依赖。 -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
@@ -57,9 +62,11 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.5.6</version>
                 <configuration>
+                    <!-- CGLIB 3.3.0 通过反射调用 ClassLoader.defineClass，JDK 17+ 需要开放 java.lang。 -->
                     <argLine>--add-opens java.base/java.lang=ALL-UNNAMED</argLine>
                 </configuration>
             </plugin>
+            <!-- run.sh 使用 dependency:build-classpath 生成运行时 classpath。 -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-dependency-plugin</artifactId>
